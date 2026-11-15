@@ -1,0 +1,61 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum EntryType {
+  I_GAVE
+  I_TOOK
+}
+
+model User {
+  id             String        @id @default(uuid())
+  phoneNumber    String?       @unique
+  email          String?       @unique
+  avatarUrl      String?
+  passwordHash   String?
+  fullName       String
+  language       String        @default("English")
+  appLockEnabled Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  contacts       Contact[]
+  transactions   Transaction[]
+}
+
+model Contact {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName     String
+  phoneNumber  String
+  initials     String
+  note         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model Transaction {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  type      EntryType
+  amount    Float
+  date      DateTime  @default(now())
+  note      String?
+  dueDate   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([contactId])
+}

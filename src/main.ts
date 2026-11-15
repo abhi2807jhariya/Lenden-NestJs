@@ -12,9 +12,10 @@ async function bootstrap() {
     }),
   );
   app.enableCors();
-  const port = process.env.PORT || 3000;
-  // Bind only to the local loopback interface; do not expose the API on the LAN.
-  await app.listen(port, '127.0.0.1');
-  console.log(`Lenden API server is running on: http://localhost:${port}`);
+  // Render provides PORT; the service must listen on every network interface.
+  const port = Number(process.env.PORT) || 3000;
+
+  await app.listen(port, '0.0.0.0');
+  console.log(`Lenden API running on port ${port}`);
 }
 bootstrap();

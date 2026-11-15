@@ -25,6 +25,7 @@ Full backend codebase for **Lenden - Mobile App** with complete Database Service
    ```bash
    npm run start:dev
    ```
-Server runs locally at: `http://localhost:3001` (bound to `127.0.0.1` only).
+Server runs locally at the port configured in `.env` (typically `http://localhost:3001`).
+In deployment, the server listens on the `PORT` supplied by the platform and binds to `0.0.0.0`.
 
 The frontend runs separately from `F:\Next_Js\Len-Den\len-den-nextjs` with `npm run dev` and uses the API token returned by OTP verification for protected requests. For local testing, the backend returns OTP `1234` in `devOtpHint`.

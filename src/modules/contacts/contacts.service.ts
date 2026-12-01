@@ -38,6 +38,7 @@ export class ContactsService {
         fullName: c.fullName,
         phoneNumber: c.phoneNumber,
         initials: c.initials,
+        avatarUrl: c.avatarUrl,
         note: c.note,
         balanceType,
         balanceAmount: Math.abs(balance),
@@ -94,6 +95,7 @@ export class ContactsService {
         userId,
         fullName: dto.fullName,
         phoneNumber: dto.phoneNumber,
+        avatarUrl: dto.avatarUrl,
         note: dto.note,
         initials,
       },
@@ -107,7 +109,7 @@ export class ContactsService {
     const initials = dto.fullName.trim().split(' ').map((name) => name[0]).join('').substring(0, 2).toUpperCase();
     return this.prisma.contact.update({
       where: { id },
-      data: { fullName: dto.fullName.trim(), phoneNumber: dto.phoneNumber, note: dto.note?.trim() || null, initials },
+      data: { fullName: dto.fullName.trim(), phoneNumber: dto.phoneNumber, avatarUrl: dto.avatarUrl, note: dto.note?.trim() || null, initials },
     });
   }
 

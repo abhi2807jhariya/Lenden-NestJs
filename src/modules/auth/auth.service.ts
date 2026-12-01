@@ -62,26 +62,38 @@ export class AuthService {
       throw new BadRequestException('Email service is not configured');
     }
 
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'api-key': brevoApiKey,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          sender: {
-            email: senderEmail,
-            name: process.env.BREVO_SENDER_NAME || 'Lenden',
+    let response: Response;
+    try {
+      response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            'api-key': brevoApiKey,
+            'content-type': 'application/json',
           },
-          to: [{ email }],
-          subject: 'Your Lenden verification code',
-          htmlContent: `<p>Your Lenden verification code is <strong>${otp}</strong>.</p><p>This code expires in 5 minutes. Do not share it with anyone.</p>`,
-        }),
-    });
+          body: JSON.stringify({
+            sender: {
+              email: senderEmail,
+              name: process.env.BREVO_SENDER_NAME || 'Lenden',
+            },
+            to: [{ email }],
+            subject: 'Your Lenden verification code',
+            htmlContent: `<p>Your Lenden verification code is <strong>${otp}</strong>.</p><p>This code expires in 5 minutes. Do not share it with anyone.</p>`,
+          }),
+      });
+    } catch (error) {
+      console.error('Brevo connection error:', error);
+      if (process.env.NODE_ENV !== 'production') {
+        return { success: true, message: `Development OTP generated for ${identifier}`, expiresInSeconds: 300, devOtpHint: otp };
+      }
+      throw new BadRequestException('Unable to reach email service');
+    }
     if (!response.ok) {
       const errorBody = await response.text();
       console.error('Brevo email error:', response.status, errorBody);
+      if (process.env.NODE_ENV !== 'production') {
+        return { success: true, message: `Development OTP generated for ${identifier}`, expiresInSeconds: 300, devOtpHint: otp };
+      }
       throw new BadRequestException('Unable to send verification email');
     }
 

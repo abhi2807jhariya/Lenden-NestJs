@@ -25,6 +25,9 @@ model User {
   updatedAt      DateTime      @updatedAt
   contacts       Contact[]
   transactions   Transaction[]
+  reminders      Reminder[]
+  notifications  Notification[]
+  deviceTokens   DeviceToken[]
 }
 
 model Contact {
@@ -34,6 +37,7 @@ model Contact {
   fullName     String
   phoneNumber  String
   initials     String
+  avatarUrl    String?
   note         String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
@@ -58,4 +62,50 @@ model Transaction {
 
   @@index([userId])
   @@index([contactId])
+}
+
+model Reminder {
+  id            String         @id @default(uuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  amount        Float?
+  dueDate       String
+  dueTime       String?
+  note          String?
+  completed             Boolean        @default(false)
+  notifiedDue           Boolean        @default(false)
+  timezoneOffsetMinutes Int            @default(330)
+  createdAt             DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  notifications Notification[]
+
+  @@index([userId])
+}
+
+model Notification {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminderId String?
+  reminder   Reminder? @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+  title      String
+  message    String
+  read       Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([reminderId])
+}
+
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  platform  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

@@ -7,6 +7,8 @@ import { ContactsModule } from './modules/contacts/contacts.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { RemindersModule } from './modules/reminders/reminders.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AppController } from './app.controller';
 
 @Module({
@@ -19,6 +21,8 @@ import { AppController } from './app.controller';
     TransactionsModule,
     DashboardModule,
     ReportsModule,
+    RemindersModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
 })

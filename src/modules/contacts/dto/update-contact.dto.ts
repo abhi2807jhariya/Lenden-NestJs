@@ -11,6 +11,10 @@ export class UpdateContactDto {
 
   @IsOptional()
   @IsString()
+  avatarUrl?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(100)
   note?: string;
 }

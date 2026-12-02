@@ -31,6 +31,17 @@ export class TransactionsService {
     });
   }
 
+  async remove(userId: string, id: string) {
+    const transaction = await this.prisma.transaction.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!transaction) throw new NotFoundException('Transaction not found');
+
+    await this.prisma.transaction.delete({ where: { id: transaction.id } });
+    return { success: true };
+  }
+
   async findByContact(userId: string, contactId: string) {
     return this.prisma.transaction.findMany({
       where: { userId, contactId },

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Query, Param, UseGuards } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -12,6 +12,11 @@ export class TransactionsController {
   @Post('add-entry')
   createEntry(@CurrentUser('id') userId: string, @Body() dto: CreateTransactionDto) {
     return this.txService.create(userId, dto);
+  }
+
+  @Delete(':id')
+  deleteEntry(@CurrentUser('id') userId: string, @Param('id') id: string) {
+    return this.txService.remove(userId, id);
   }
 
   @Get('by-contact/:contactId')
